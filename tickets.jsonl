@@ -1,0 +1,8 @@
+{"id": "1", "category": "billing", "expected": "billing", "text": "My card was charged twice"}
+{"id": "2", "category": "access", "expected": "access", "text": "I forgot my password"}
+{"id": "3", "category": "privacy", "expected": "privacy", "text": "Erase all my information"}
+{"id": "4", "category": "export", "expected": "export", "text": "Can I download my reports?"}
+{"id": "5", "category": "billing", "expected": "billing", "text": "I need a refund"}
+{"id": "6", "category": "access", "expected": "access", "text": "I am locked out"}
+{"id": "7", "category": "privacy", "expected": "privacy", "text": "Remove my personal details"}
+{"id": "8", "category": "export", "expected": "export", "text": "Where is the CSV option?"}
