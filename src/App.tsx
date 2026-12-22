@@ -2,12 +2,14 @@ import { useMemo, useState } from "react";
 import { assess, parse, sample } from "./engine";
 import { Bar, Stats, Range, pct, Export } from "./ui";
 export default function App() {
+  const [idx, pick] = useState(0);
   const [rows, save] = useState(sample),
     [input, set] = useState(""),
     [error, warn] = useState(""),
     [budget, limit] = useState(750),
     [loss, max] = useState(0);
   const r = useMemo(() => assess(rows), [rows]);
+  const selected = rows[idx] ?? rows[0];
   const reasons = [
     r.low <= 0 ? "Quality gain is uncertain." : "",
     r.p95B > budget ? "Latency exceeds budget." : "",
@@ -17,6 +19,29 @@ export default function App() {
   ].filter(Boolean);
   return (
     <>
+      <label>
+        Load paired run file　
+        <input
+          type="file"
+          accept=".jsonl,.txt"
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            try {
+              if (f.size > 5000000) throw Error();
+              save(parse(await f.text()));
+              warn("");
+              max(0);
+              pick(0);
+            } catch {
+              warn(
+                "Invalid JSONL. Use the example format and keep files under 5 MB.",
+              );
+            }
+          }}
+        />
+      </label>
+      <p>{error}</p>
       <Stats
         items={{
           Release: reasons.length ? "Hold" : "Pass",
@@ -77,7 +102,43 @@ export default function App() {
             {rows.length} paired cases ·{" "}
             {rows === sample ? "Simulated runs" : "Imported runs"}
           </small>
-          <h2>What changed?</h2>
+          <h2>Case explorer</h2>Green · fixed　 Coral · regression　 Slate ·
+          correct　 Amber · missed
+          <div className="matrix">
+            {rows.slice(0, 500).map((x, i) => {
+              const correct = (v: string) =>
+                v.trim().toLowerCase() === x.expected.trim().toLowerCase();
+              return (
+                <button
+                  key={x.id}
+                  aria-label={x.id}
+                  title={x.id}
+                  style={{
+                    outline: selected === x ? "2px solid white" : "",
+                    background: correct(x.a)
+                      ? correct(x.b)
+                        ? "#586479"
+                        : "#ff745d"
+                      : correct(x.b)
+                        ? "#baf463"
+                        : "#eaa842",
+                  }}
+                  onClick={() => pick(i)}
+                />
+              );
+            })}
+          </div>
+          <article>
+            <strong>
+              {selected.id} / expected {selected.expected}
+            </strong>
+            <p>
+              A　{selected.a}　{selected.msA} ms
+            </p>
+            <p>
+              B　{selected.b}　{selected.msB} ms
+            </p>
+          </article>
           <Bar
             label={"Baseline · " + r.p95A + " ms at p95"}
             value={r.p95A}

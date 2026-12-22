@@ -4,6 +4,10 @@
 
 **A release check for support classification models.** Paste paired JSON lines or inspect 80 simulated examples. Find cases the candidate broke even as aggregate accuracy improved.
 
+## Working with your data
+
+Load a JSONL file from the Python runner. Select any of the first 500 cases to compare outputs and latency, including unchanged failures. The summary and export cover the full input.
+
 ## Method
 
 A pair shares a unique case ID and target label. The scorer trims and lowercases both outputs, checks exact matches, computes nearest rank p95 latency and resamples paired accuracy differences 1,000 times with a fixed seed. Release requires a positive lower percentile bound, latency within budget and regressions within tolerance. Export retains failures and threshold choices.
